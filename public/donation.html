@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b0714">
+    <meta name="description" content="Sostieni l'infrastruttura di TvVoo e i servizi della community.">
+    <title>TvVoo · Sostieni i Server</title>
+    <link rel="icon" type="image/png" href="/tvvoo.png">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b0714;
+            --surface: rgba(23, 17, 39, 0.82);
+            --surface-solid: #171127;
+            --surface-soft: rgba(255, 255, 255, 0.045);
+            --surface-hover: rgba(255, 255, 255, 0.075);
+            --border: rgba(255, 255, 255, 0.10);
+            --border-strong: rgba(255, 255, 255, 0.17);
+            --text: #f8f6ff;
+            --muted: #aaa4b8;
+            --subtle: #756f82;
+            --purple: #9a70ff;
+            --purple-bright: #bda3ff;
+            --accent: #f4a64b;
+            --accent-soft: rgba(244, 166, 75, 0.12);
+            --green: #6ee7a0;
+            --shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+            --radius-xl: 28px;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            overflow-x: hidden;
+            background:
+                radial-gradient(circle at 12% 10%, rgba(126, 79, 255, 0.20), transparent 30rem),
+                radial-gradient(circle at 88% 12%, rgba(244, 166, 75, 0.12), transparent 24rem),
+                radial-gradient(circle at 90% 72%, rgba(72, 215, 131, 0.10), transparent 32rem),
+                linear-gradient(145deg, #0b0714 0%, #0e0a17 48%, #090b10 100%);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            z-index: -1;
+            inset: 0;
+            opacity: 0.15;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+            background-size: 52px 52px;
+            mask-image: linear-gradient(to bottom, black, transparent 80%);
+        }
+        a, button { font: inherit; -webkit-tap-highlight-color: transparent; }
+        button { color: inherit; }
+        .site-header, .page-shell, .site-footer { width: min(1120px, 100%); margin-inline: auto; }
+        .site-header {
+            min-height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: clamp(42px, 7vw, 82px);
+        }
+        .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
+        .brand img {
+            width: 46px; height: 46px; object-fit: contain; display: block;
+            border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04); padding: 4px;
+            box-shadow: 0 10px 28px rgba(97, 58, 195, 0.34);
+        }
+        .brand-copy { display: grid; gap: 1px; }
+        .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+        .brand-tagline { color: var(--subtle); font-size: 11px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; }
+        .header-tools { display: flex; align-items: center; gap: 10px; }
+        .lang-switch {
+            display: inline-flex; gap: 2px; padding: 3px;
+            border: 1px solid var(--border); border-radius: 999px; background: var(--surface-soft);
+        }
+        .lang-switch button {
+            min-height: 30px; padding: 4px 10px; border: 0; border-radius: 999px;
+            background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .lang-switch button.active { background: rgba(154, 112, 255, 0.32); color: #fff; }
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px;
+            border: 1px solid rgba(110, 231, 160, 0.25); border-radius: 999px;
+            background: rgba(110, 231, 160, 0.08); color: var(--green); font-size: 12px; font-weight: 700;
+        }
+        .status-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--green); box-shadow: 0 0 12px rgba(110, 231, 160, 0.85); }
+        .donation-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+        .hero-copy { padding-top: 8px; }
+        .eyebrow {
+            display: inline-block; margin-bottom: 18px; color: var(--purple-bright);
+            font-size: 12px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase;
+        }
+        h1 {
+            margin-bottom: 20px; font-size: clamp(38px, 6vw, 64px); font-weight: 900;
+            line-height: 0.98; letter-spacing: -0.055em; color: #fff;
+        }
+        h1 span { color: var(--accent); }
+        .hero-lead { max-width: 48ch; margin-bottom: 32px; color: var(--muted); font-size: 17px; line-height: 1.65; }
+        .services-heading { margin-bottom: 12px; color: var(--subtle); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+        .service-cloud { display: flex; flex-wrap: wrap; gap: 9px; }
+        .service-cloud a {
+            padding: 8px 13px; border: 1px solid var(--border); border-radius: 999px;
+            background: var(--surface-soft); color: var(--text); font-size: 12px; font-weight: 700; text-decoration: none;
+            transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+        .service-cloud a:hover { background: var(--surface-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+        .support-card {
+            position: relative; overflow: hidden; padding: clamp(24px, 4vw, 36px);
+            border: 1px solid rgba(244, 166, 75, 0.28); border-radius: var(--radius-xl);
+            background: linear-gradient(155deg, rgba(30, 23, 49, 0.93), rgba(19, 15, 31, 0.86));
+            box-shadow: 10px 10px 0 rgba(117, 71, 237, 0.72), var(--shadow);
+            backdrop-filter: blur(22px);
+        }
+        .support-card::before {
+            content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+            background: linear-gradient(125deg, rgba(244, 166, 75, 0.13), transparent 36%);
+        }
+        .card-content { position: relative; z-index: 1; }
+        .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+        .step-label { display: block; margin-bottom: 5px; color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+        h2 { color: #fff; font-size: clamp(25px, 3vw, 36px); letter-spacing: -0.045em; }
+        .goal-pill {
+            padding: 7px 10px; border: 1px solid rgba(244, 166, 75, 0.34); border-radius: 999px;
+            background: var(--accent-soft); color: var(--accent); font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+            font-size: 11px; font-weight: 800; white-space: nowrap;
+        }
+        .notice-box {
+            margin-bottom: 22px; padding: 14px 15px; border: 1px solid rgba(244, 166, 75, 0.28);
+            border-radius: var(--radius-md); background: var(--accent-soft); color: var(--muted); font-size: 12px; line-height: 1.55;
+        }
+        .notice-box strong { color: var(--accent); }
+        .progress-card { margin-bottom: 24px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: rgba(255, 255, 255, 0.03); }
+        .progress-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+        .progress-title { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+        .progress-amounts { color: var(--green); font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 12px; font-weight: 800; white-space: nowrap; }
+        .progress-bar { height: 10px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, 0.08); }
+        .progress-fill {
+            height: 100%; min-width: 4px; border-radius: inherit;
+            background: linear-gradient(90deg, var(--purple), var(--accent));
+            box-shadow: 0 0 16px rgba(110, 231, 160, 0.28);
+            transition: width 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .action-grid { display: grid; grid-template-columns: minmax(185px, 0.85fr) minmax(0, 1.15fr); gap: 26px; align-items: center; }
+        .qr-section { width: fit-content; border-radius: 20px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
+        .qr-section img { width: clamp(155px, 19vw, 205px); height: clamp(155px, 19vw, 205px); display: block; border-radius: 20px; }
+        .action-copy { display: grid; gap: 14px; }
+        .qr-hint { max-width: 270px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+        .btn-donate {
+            min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 13px 18px; border: 1px solid #0b0b0b; border-radius: 14px;
+            background: var(--accent); box-shadow: 6px 6px 0 var(--purple);
+            color: #0b0b0b; font-size: 14px; font-weight: 800; text-decoration: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-donate:hover { background: #ffbd66; box-shadow: 8px 8px 0 var(--purple); transform: translate(-2px, -2px); }
+        .footer-note { margin-top: 18px; color: var(--subtle); font-size: 11px; line-height: 1.5; }
+        .site-footer {
+            display: flex; align-items: center; justify-content: space-between; gap: 18px;
+            margin-top: 36px; padding-top: 22px; border-top: 1px solid rgba(255, 255, 255, 0.065);
+            color: var(--subtle); font-size: 11px;
+        }
+        .footer-link { color: var(--accent); text-decoration: none; }
+        .footer-link:hover { color: #fff; }
+        @media (max-width: 760px) {
+            .donation-grid { grid-template-columns: 1fr; gap: 38px; }
+            .support-card { width: min(620px, 100%); }
+        }
+        @media (max-width: 560px) {
+            .site-header { margin-bottom: 38px; }
+            .brand-tagline { display: none; }
+            .action-grid { grid-template-columns: 1fr; justify-items: center; }
+            .action-copy { width: 100%; text-align: center; }
+            .qr-hint { max-width: none; }
+            .btn-donate { width: 100%; }
+            .site-footer { align-items: flex-start; flex-direction: column; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="/" aria-label="TvVoo, torna alla home">
+            <img src="/tvvoo.png" alt="TvVoo">
+            <span class="brand-copy">
+                <span class="brand-name">TvVoo</span>
+                <span class="brand-tagline" id="brandTagline">Addon per Stremio</span>
+            </span>
+        </a>
+        <div class="header-tools">
+            <div class="lang-switch" aria-label="Lingua">
+                <button type="button" id="langIt" class="active">🇮🇹 ITA</button>
+                <button type="button" id="langEn">🇬🇧 ENG</button>
+            </div>
+            <span class="status-pill" aria-label="Servizio online">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-label" id="statusLabel">Servizio online</span>
+            </span>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <div class="donation-grid">
+            <section class="hero-copy" aria-labelledby="pageTitle">
+                <span class="eyebrow" id="eyebrow">TvVoo / Community / Support</span>
+                <h1 id="pageTitle">Tieni accesi <span>i server.</span></h1>
+                <p class="hero-lead" id="heroLead">
+                    Un piccolo contributo mantiene online l'infrastruttura che fa funzionare
+                    TvVoo e gli altri servizi della community.
+                </p>
+                <div class="services-heading" id="servicesHeading">Infrastruttura sostenuta</div>
+                <div class="service-cloud" aria-label="Servizi sostenuti">
+                    <a href="https://tvvoo.stremio-italia.eu" target="_blank" rel="noopener noreferrer">TvVoo</a>
+                    <a href="https://streamvix.stremio-italia.eu" target="_blank" rel="noopener noreferrer">StreamViX</a>
+                    <a href="https://toastflix.stremio-italia.eu" target="_blank" rel="noopener noreferrer">ToastFlix</a>
+                    <a href="https://icv.stremio-italia.eu" target="_blank" rel="noopener noreferrer">IlCorsaroViola</a>
+                    <a href="https://dmv.stremio-italia.eu/db" target="_blank" rel="noopener noreferrer">ICVDB</a>
+                    <a href="https://dmv.stremio-italia.eu" target="_blank" rel="noopener noreferrer">DebridMediaViola</a>
+                    <a href="https://streamlists.stremio-italia.eu" target="_blank" rel="noopener noreferrer">Streamlists</a>
+                </div>
+            </section>
+
+            <section class="support-card" aria-labelledby="supportTitle">
+                <div class="card-content">
+                    <div class="card-heading">
+                        <div>
+                            <span class="step-label" id="stepLabel">Supporto mensile</span>
+                            <h2 id="supportTitle">Sostieni i server</h2>
+                        </div>
+                        <span class="goal-pill" id="goalPill">23,00 € / mese</span>
+                    </div>
+
+                    <div class="notice-box" id="noticeBox">
+                        ✨ <strong>Scomparsa automatica:</strong> raggiunta la quota mensile,
+                        il link di donazione scomparirà automaticamente da Stremio fino alla fine del mese.
+                    </div>
+
+                    <div class="progress-card">
+                        <div class="progress-header">
+                            <span class="progress-title" id="progressTitle">Obiettivo del mese</span>
+                            <span class="progress-amounts" id="kofiAmounts">0,00 € / 23,00 €</span>
+                        </div>
+                        <div class="progress-bar" role="progressbar" aria-label="Progresso donazioni mensili" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="kofiProgress">
+                            <div class="progress-fill" id="kofiProgressFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="action-grid">
+                        <div class="qr-section">
+                            <img id="qrImg" src="/paypal-qr.png" alt="Inquadra con il telefono per sostenere i server via PayPal">
+                        </div>
+                        <div class="action-copy">
+                            <p class="qr-hint" id="qrHint">📲 Sei sulla TV? Inquadra il QR con la fotocamera del tuo smartphone per sostenere i server via PayPal.</p>
+                            <a href="https://rb.gy/1ly9g3" target="_blank" rel="noopener noreferrer" class="btn-donate" id="kofiBtn">
+                                <span aria-hidden="true">💙</span><span id="kofiBtnText">Dona con PayPal ↗</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <p class="footer-note" id="footerNote">Grazie di cuore a tutti coloro che supportano la community.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <span id="footerText">TvVoo · Fatto con cura per la community</span>
+        <a class="footer-link" href="/" id="backHome">Torna alla home ↗</a>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const params = new URLSearchParams(window.location.search);
+            let language = params.get('lang') === 'en' ? 'en' : 'it';
+            const els = {
+                langIt: document.getElementById('langIt'),
+                langEn: document.getElementById('langEn'),
+                brandTagline: document.getElementById('brandTagline'),
+                statusLabel: document.getElementById('statusLabel'),
+                eyebrow: document.getElementById('eyebrow'),
+                pageTitle: document.getElementById('pageTitle'),
+                heroLead: document.getElementById('heroLead'),
+                servicesHeading: document.getElementById('servicesHeading'),
+                stepLabel: document.getElementById('stepLabel'),
+                supportTitle: document.getElementById('supportTitle'),
+                noticeBox: document.getElementById('noticeBox'),
+                progressTitle: document.getElementById('progressTitle'),
+                goalPill: document.getElementById('goalPill'),
+                kofiAmounts: document.getElementById('kofiAmounts'),
+                kofiProgress: document.getElementById('kofiProgress'),
+                kofiProgressFill: document.getElementById('kofiProgressFill'),
+                qrHint: document.getElementById('qrHint'),
+                qrImg: document.getElementById('qrImg'),
+                kofiBtn: document.getElementById('kofiBtn'),
+                kofiBtnText: document.getElementById('kofiBtnText'),
+                footerNote: document.getElementById('footerNote'),
+                footerText: document.getElementById('footerText'),
+                backHome: document.getElementById('backHome')
+            };
+
+            const copy = {
+                it: {
+                    brandTagline: 'Addon per Stremio', statusLabel: 'Servizio online',
+                    eyebrow: 'TvVoo / Community / Support', pageTitle: 'Tieni accesi <span>i server.</span>',
+                    heroLead: "Un piccolo aiuto mantiene online l'infrastruttura che fa funzionare TvVoo e gli altri servizi della community.",
+                    servicesHeading: 'Infrastruttura sostenuta', stepLabel: 'Supporto mensile',
+                    supportTitle: 'Sostieni i server', progressTitle: 'Obiettivo del mese',
+                    qrHint: '📲 Sei sulla TV? Inquadra il QR con la fotocamera del tuo smartphone per sostenere i server via PayPal.',
+                    kofiBtnText: 'Dona con PayPal ↗', footerNote: 'Grazie di cuore a tutti coloro che supportano la community.',
+                    footerText: 'TvVoo · Fatto con cura per la community', backHome: 'Torna alla home ↗'
+                },
+                en: {
+                    brandTagline: 'Stremio Addon', statusLabel: 'Service online',
+                    eyebrow: 'TvVoo / Community / Support', pageTitle: 'Keep the <span>servers on.</span>',
+                    heroLead: 'A small contribution keeps the infrastructure behind TvVoo and the community services online.',
+                    servicesHeading: 'Supported infrastructure', stepLabel: 'Monthly support',
+                    supportTitle: 'Support the servers', progressTitle: 'Monthly goal',
+                    qrHint: '📲 Watching on TV? Scan the QR code with your phone camera to support the servers via PayPal.',
+                    kofiBtnText: 'Donate via PayPal ↗', footerNote: 'Heartfelt thanks to everyone supporting the community.',
+                    footerText: 'TvVoo · Crafted for the community', backHome: 'Back to home ↗'
+                }
+            };
+
+            function applyLanguage() {
+                const text = copy[language];
+                document.documentElement.lang = language;
+                document.title = language === 'en' ? 'TvVoo · Support the Servers' : 'TvVoo · Sostieni i Server';
+                Object.keys(text).forEach((key) => {
+                    if (!els[key]) return;
+                    if (key === 'pageTitle') els[key].innerHTML = text[key];
+                    else els[key].textContent = text[key];
+                });
+                els.noticeBox.innerHTML = language === 'en'
+                    ? '✨ <strong>Auto-hide:</strong> once the monthly goal is reached, the donation link will automatically disappear from Stremio until the end of the month.'
+                    : '✨ <strong>Scomparsa automatica:</strong> raggiunta la quota mensile, il link di donazione scomparirà automaticamente da Stremio fino alla fine del mese.';
+                els.langIt.classList.toggle('active', language === 'it');
+                els.langEn.classList.toggle('active', language === 'en');
+            }
+
+            function setLanguage(next) {
+                language = next;
+                const query = language === 'en' ? '?lang=en' : '';
+                window.history.replaceState({}, '', '/donation.html' + query);
+                applyLanguage();
+            }
+
+            els.langIt.addEventListener('click', () => setLanguage('it'));
+            els.langEn.addEventListener('click', () => setLanguage('en'));
+            applyLanguage();
+
+            fetch('/api/kofi-stats')
+                .then((response) => response.json())
+                .then((data) => {
+                    if (!data) return;
+                    const current = Number(data.current || 0);
+                    const goal = Number(data.goal || 23);
+                    const pct = data.percentage !== undefined
+                        ? Number(data.percentage)
+                        : Math.min(100, Math.round((current / Math.max(goal, 1)) * 100));
+                    const donateUrl = data.donation_url || data.kofi_url || 'https://rb.gy/1ly9g3';
+                    const qrUrl = data.qr_url || '/paypal-qr.png';
+                    const money = (value) => value.toFixed(2).replace('.', ',') + ' €';
+
+                    els.goalPill.textContent = money(goal) + (language === 'en' ? ' / month' : ' / mese');
+                    els.kofiAmounts.textContent = money(current) + ' / ' + money(goal) + ' (' + pct + '%)';
+                    els.kofiProgressFill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+                    els.kofiProgress.setAttribute('aria-valuenow', String(pct));
+                    els.kofiBtn.href = donateUrl;
+                    els.qrImg.src = qrUrl;
+                })
+                .catch((error) => console.log('Donation stats error:', error));
+        }());
+    </script>
+</body>
+</html>

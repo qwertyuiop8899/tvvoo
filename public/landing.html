@@ -64,19 +64,19 @@ button,input{font:inherit;color:inherit}
 .ghost svg{width:17px;height:17px}
 .ver{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-weight:600;white-space:nowrap}
 
-/* partner */
-.partner{margin-top:18px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
-.partner summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;font-size:14px;color:var(--muted)}
-.partner summary::-webkit-details-marker{display:none}
-.partner summary b{color:var(--text)}
-.partner .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--easy) 18%,transparent);color:var(--easy)}
-.partner .chev{margin-left:auto;transition:transform .3s;display:flex}
-.partner[open] .chev{transform:rotate(180deg)}
-.partner-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:4px 16px 16px}
-.perk{padding:12px 14px;border-radius:var(--r-sm);background:var(--surface2);font-size:14px}
-.perk strong{display:block;font-size:14px}
-.perk span{color:var(--muted);font-size:13px}
-.partner-cta{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;color:var(--muted)}
+/* donation card (ToastFlix style) */
+.kofi-card{margin-top:18px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface);position:relative;overflow:hidden}
+.kofi-header,.kofi-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px}
+.kofi-title{font:700 15px/1.3 var(--display);color:var(--text);display:flex;align-items:center;gap:8px}
+.kofi-amounts{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:13px;font-weight:800;color:var(--easy);white-space:nowrap}
+.kofi-progress-bar{height:8px;overflow:hidden;margin:12px 0;border-radius:999px;background:color-mix(in srgb,var(--text) 10%,transparent)}
+.kofi-progress-fill{height:100%;min-width:4px;border-radius:inherit;background:linear-gradient(90deg,var(--brand),var(--easy));transition:width .65s cubic-bezier(.2,.8,.2,1)}
+.kofi-subtext{color:var(--muted);font-size:13px;line-height:1.45;flex:1;min-width:220px}
+.kofi-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-kofi{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:11px;border:1px solid color-mix(in srgb,var(--brand) 40%,var(--line));background:color-mix(in srgb,var(--brand) 18%,transparent);color:var(--text);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .18s,background .2s}
+.btn-kofi:hover{background:color-mix(in srgb,var(--brand) 28%,transparent);transform:translateY(-1px)}
+.btn-kofi.qr{background:var(--surface2);border-color:var(--line);color:var(--muted)}
+.btn-kofi.qr:hover{color:var(--text)}
 
 /* hero */
 .hero > div:first-child{position:relative;z-index:2}
@@ -252,23 +252,22 @@ footer p{margin:0 0 8px;max-width:68ch}
 
 <main>
   <div class="wrap">
-    <details class="partner">
-      <summary>
-        <span class="tag">Hosting partner</span>
-        <span>Infrastructure donated by <b>ElfHosted</b>, maintained by <b>Hayduk</b>. Want your own private instance?</span>
-        <span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
-      </summary>
-      <div class="partner-body">
-        <div class="perk"><strong>Your own rate limits</strong><span>A private instance, not shared with anyone.</span></div>
-        <div class="perk"><strong>Faster link fetching</strong><span>Channels resolve quicker on open.</span></div>
-        <div class="perk"><strong>No token expiration</strong><span>No buffering or freezing after 30–60 minutes.</span></div>
-        <div class="perk"><strong>Supports the developer</strong><span>33% of hosting fees go to addon development.</span></div>
-        <div class="partner-cta">
-          <a class="btn sec" href="https://store.elfhosted.com/product/tvvoo" target="_blank" rel="noopener">View on ElfHosted</a>
-          Free trial available. More addons in the <a href="https://stremio-addons-guide.elfhosted.com/" target="_blank" rel="noopener">ElfHosted Stremio Addons Guide</a>.
+    <aside class="kofi-card" id="kofiCard" aria-labelledby="kofiTitle">
+      <div class="kofi-header">
+        <div class="kofi-title" id="kofiTitle">☕ Server del mese</div>
+        <div class="kofi-amounts" id="kofiAmounts">0,00 € / 23,00 €</div>
+      </div>
+      <div class="kofi-progress-bar" role="progressbar" aria-label="Progresso donazioni mensili" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="kofiProgress">
+        <div class="kofi-progress-fill" id="kofiProgressFill" style="width: 0%"></div>
+      </div>
+      <div class="kofi-footer">
+        <span class="kofi-subtext" id="kofiSubtext">Il server non vive d'aria. Un caffè su PayPal lo tiene acceso per tutta la community (raggiunta la quota il link in Stremio sparisce).</span>
+        <div class="kofi-actions">
+          <a href="/donation.html" class="btn-kofi qr">QR &amp; Info</a>
+          <a href="https://rb.gy/1ly9g3" target="_blank" rel="noopener noreferrer" class="btn-kofi" id="kofiBtn">💙 Offri un caffè ↗</a>
         </div>
       </div>
-    </details>
+    </aside>
 
     <section class="hero">
       <div>
@@ -401,7 +400,7 @@ footer p{margin:0 0 8px;max-width:68ch}
     </div>
     <div>
       <h4>Credits</h4>
-      <p>Addon by PrisonMike, with community pull requests for logos and categories. Hosting donated by <a href="https://elfhosted.com/" target="_blank" rel="noopener">ElfHosted</a>, maintained by <a href="https://hayd.uk" target="_blank" rel="noopener">Hayduk.</a><br>Website created by @blvckroby.</p>
+      <p>Addon by PrisonMike, with community pull requests for logos and categories.<br>Website created by @blvckroby.</p>
     </div>
   </div>
 </footer>
@@ -737,6 +736,25 @@ footer p{margin:0 0 8px;max-width:68ch}
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+})();
+</script>
+<script>
+(function(){
+  fetch('/api/kofi-stats').then(function(r){ return r.ok ? r.json() : null; }).then(function(data){
+    if(!data) return;
+    var current = Number(data.current !== undefined ? data.current : 0);
+    var goal = Number(data.goal || 23);
+    var pct = Number(data.percentage !== undefined ? data.percentage : Math.min(100, Math.round((current / Math.max(goal, 1)) * 100)));
+    var fmt = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+    var amEl = document.getElementById('kofiAmounts');
+    var fillEl = document.getElementById('kofiProgressFill');
+    var barEl = document.getElementById('kofiProgress');
+    var btnEl = document.getElementById('kofiBtn');
+    if(amEl) amEl.textContent = fmt.format(current) + ' / ' + fmt.format(goal);
+    if(fillEl) fillEl.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    if(barEl) barEl.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, pct))));
+    if(btnEl && (data.donation_url || data.kofi_url)) btnEl.href = data.donation_url || data.kofi_url;
+  }).catch(function(){});
 })();
 </script>
 </body>

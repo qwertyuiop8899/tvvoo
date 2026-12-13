@@ -1,8 +1,7 @@
-# TvVoo — ElfHosted 📺⚡
+# TvVoo 📺⚡
 
-Install [Link](https://tvvoo.hayd.uk/)
+Install [Link](https://tvvoo.stremio-italia.eu/)
  
-Or grab a [managed TvVoo instance via ElfHosted](https://store.elfhosted.com/product/tvvoo/?utm_source=github&utm_medium=readme&utm_campaign=tvvoo-readme), bundled with MediaflowProxy to avoid freezes and token expiration.
 
 ## ⚠️ IMPORTANT DISCLAIMER
 

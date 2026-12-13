@@ -4,6 +4,7 @@
 import { addonBuilder, Manifest, Stream, getRouter } from 'stremio-addon-sdk';
 /// <reference types="node" />
 import express, { Request, Response, NextFunction } from 'express';
+import { registerDonationRoutes, getDonationStream } from './donation';
 import fetch from 'node-fetch';
 import http from 'http';
 import https from 'https';
@@ -1376,7 +1377,7 @@ async function resolveVavooCleanUrl(vavooPlayUrl: string, clientIp: string | nul
 const manifest: Manifest = {
     id: 'org.stremio.vavoo.clean',
     version: '5.1.0',
-    name: 'TvVoo | ElfHosted',
+    name: 'TvVoo',
     description: "Stremio addon that lists VAVOO TV channels and resolves clean HLS using the viewer's IP.",
     background: 'https://raw.githubusercontent.com/qwertyuiop8899/StreamViX/refs/heads/main/public/backround.png',
     logo: 'https://i.imgur.com/miRBJ2B.png',
@@ -2032,6 +2033,12 @@ builder.defineStreamHandler(async ({ id }: { id: string }, req: any) => {
             } catch { }
             const store = requestContext.getStore();
             const currentReqUrl = store?.url || lastRequestUrl || '';
+            const currentHost = store?.host || lastRequestHost || 'https://tvvoo.stremio-italia.eu';
+            const isFreeMode = !!(store?.isFreeMode || /(?:^|\/)free(?:\/|$)/i.test(currentReqUrl.split('?')[0] || ''));
+            if (streams.length > 0 && !isFreeMode) {
+                const donStream = await getDonationStream(currentHost, { isFreeMode, lang: cid === 'it' ? 'it' : 'en' });
+                if (donStream) streams.unshift(donStream);
+            }
             return { streams };
         }
         // Single stream mode: return all stream types for this vavoo URL
@@ -2100,6 +2107,13 @@ builder.defineStreamHandler(async ({ id }: { id: string }, req: any) => {
 
         const store = requestContext.getStore();
         const currentReqUrl = store?.url || lastRequestUrl || '';
+        const currentHost = store?.host || lastRequestHost || 'https://tvvoo.stremio-italia.eu';
+        const isFreeMode = !!(store?.isFreeMode || /(?:^|\/)free(?:\/|$)/i.test(currentReqUrl.split('?')[0] || ''));
+        if (streams.length > 0 && !isFreeMode) {
+            const lang = /group:it/i.test(id) ? 'it' : 'en';
+            const donStream = await getDonationStream(currentHost, { isFreeMode, lang });
+            if (donStream) streams.unshift(donStream);
+        }
         return { streams };
     } catch (e) {
         console.error('Stream error:', e);
@@ -2113,7 +2127,7 @@ const app = express();
 app.set('trust proxy', true);
 
 // AsyncLocalStorage context for request-scoped host and url
-const requestContext = new AsyncLocalStorage<{ host: string; url: string }>();
+const requestContext = new AsyncLocalStorage<{ host: string; url: string; isFreeMode: boolean }>();
 let lastRequestHost = '';
 let lastRequestUrl = '';
 
@@ -2132,7 +2146,9 @@ app.use((req: Request, res: Response, next: NextFunction) => {
     res.setHeader('Access-Control-Allow-Headers', '*'); // Allow all headers
     if (req.method === 'OPTIONS') return res.sendStatus(204);
 
-    requestContext.run({ host: hostUrl, url: reqUrl }, () => {
+    const reqPath = (reqUrl.split('?')[0] || '');
+    const isFreeMode = /(?:^|\/)free(?:\/|$)/i.test(reqPath);
+    requestContext.run({ host: hostUrl, url: reqUrl, isFreeMode }, () => {
         next();
     });
 });
@@ -2742,10 +2758,23 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
     }
     next();
 });
+// Donation API, stats, PayPal QR & /donation.html
+registerDonationRoutes(app);
+
+// Strip /free segment before Stremio SDK router so /free/stream/... works like ToastFlix
+const stripFreeMiddleware = (req: Request, _res: Response, next: NextFunction) => {
+    const cleanPath = (req.url || '').split('?')[0];
+    if (/(?:^|\/)free(?:\/|$)/i.test(cleanPath)) {
+        req.url = req.url.replace(/\/free(?=\/|$)/i, '') || '/';
+        (req as any)._parsedUrl = undefined;
+    }
+    next();
+};
+
 // Mount router at root and under the path-based config prefix so Stremio follows the same base
-app.use(router);
-app.use('/:cfg', router);
-app.use('/cfg-:cfg', router);
+app.use(stripFreeMiddleware, router);
+app.use('/:cfg', stripFreeMiddleware, router);
+app.use('/cfg-:cfg', stripFreeMiddleware, router);
 
 // Global error handler to ensure CORS headers are always present even on crash
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
